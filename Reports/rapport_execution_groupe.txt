@@ -1,0 +1,24 @@
+=== RAPPORT D'EXECUTION DU GROUPE ===
+Date : 2025-11-28 00:39:11.119713
+=====================================
+
+--- Execution de test_yassine.py ---
+Statut : [OK] SUCCES (Le script s'est termine sans crash)
+
+--- Execution de test_khalil.py ---
+Statut : [OK] SUCCES (Le script s'est termine sans crash)
+
+--- Execution de test_oussema.py ---
+Statut : [OK] SUCCES (Le script s'est termine sans crash)
+
+--- Execution de test_amine.py ---
+Statut : [OK] SUCCES (Le script s'est termine sans crash)
+
+--- Execution de test_ghazi.py ---
+Statut : [OK] SUCCES (Le script s'est termine sans crash)
+
+--- Execution de test_aziz.py ---
+Statut : [X] ECHEC (Le script a rencontre une erreur)
+
+=====================================
+FIN DE LA CAMPAGNE DE TEST

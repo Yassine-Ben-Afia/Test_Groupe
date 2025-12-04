@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="12" time="222.204" timestamp="2025-12-01T22:01:03.333480+01:00" hostname="yassine"><testcase classname="test_amine" name="test_alerts_popups" time="27.839" /><testcase classname="test_amine" name="test_switch_window" time="16.232" /><testcase classname="test_aziz" name="test_iframe_navigation" time="26.343" /><testcase classname="test_aziz" name="test_navigation_links" time="15.085" /><testcase classname="test_ghazi" name="test_mouse_hover" time="14.879" /><testcase classname="test_ghazi" name="test_broken_links_and_validation" time="27.211" /><testcase classname="test_khalil" name="test_checkboxes" time="16.021" /><testcase classname="test_khalil" name="test_element_visibility" time="15.070" /><testcase classname="test_oussema" name="test_dropdown_list" time="15.649" /><testcase classname="test_oussema" name="test_auto_suggest" time="15.047"><failure message="selenium.common.exceptions.NoSuchElementException: Message: no such element: Unable to locate element: {&quot;method&quot;:&quot;css selector&quot;,&quot;selector&quot;:&quot;[id=&quot;autocomplete&quot;]&quot;}&#10;  (Session info: chrome=142.0.7444.176); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception&#10;Stacktrace:&#10;Symbols not available. Dumping unresolved backtrace:&#10;&#09;0xa44103&#10;&#09;0xa44144&#10;&#09;0x84e71d&#10;&#09;0x89a03d&#10;&#09;0x89a41b&#10;&#09;0x8e17f2&#10;&#09;0x8bc954&#10;&#09;0x8dee17&#10;&#09;0x8bc706&#10;&#09;0x88da30&#10;&#09;0x88ed54&#10;&#09;0xcb57b4&#10;&#09;0xcb098a&#10;&#09;0xa6c392&#10;&#09;0xa5c4c8&#10;&#09;0xa6324d&#10;&#09;0xa4c478&#10;&#09;0xa4c63c&#10;&#09;0xa367ca&#10;&#09;0x764a5d49&#10;&#09;0x7745d6db&#10;&#09;0x7745d661">driver = &lt;selenium.webdriver.chrome.webdriver.WebDriver (session="d3fc3593a461941a8ca4f3ab295c0df0")&gt;
+
+    def test_auto_suggest(driver):
+        """
+        Vérifie TC-AS-01, TC-AS-02 et TC-AS-03 (Recherche invalide/BUG).
+        """
+        print("\n--- Démarrage Tests Auto-Suggest ---")
+        wait = WebDriverWait(driver, 5)
+&gt;       search_field = driver.find_element(By.ID, "autocomplete")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_oussema.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\selenium\webdriver\remote\webdriver.py:926: in find_element
+    return self.execute(Command.FIND_ELEMENT, {"using": by, "value": value})["value"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\selenium\webdriver\remote\webdriver.py:458: in execute
+    self.error_handler.check_response(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;selenium.webdriver.remote.errorhandler.ErrorHandler object at 0x0000024675B5D550&gt;
+response = {'status': 404, 'value': '{"value":{"error":"no such element","message":"no such element: Unable to locate element: {\...xa5c4c8\\n\\t0xa6324d\\n\\t0xa4c478\\n\\t0xa4c63c\\n\\t0xa367ca\\n\\t0x764a5d49\\n\\t0x7745d6db\\n\\t0x7745d661\\n"}}'}
+
+    def check_response(self, response: dict[str, Any]) -&gt; None:
+        """Checks that a JSON response from the WebDriver does not have an
+        error.
+    
+        Args:
+            response: The JSON response from the WebDriver server as a dictionary
+                object.
+    
+        Raises:
+            WebDriverException: If the response contains an error message.
+        """
+        status = response.get("status", None)
+        if not status or status == ErrorCode.SUCCESS:
+            return
+        value = None
+        message = response.get("message", "")
+        screen: str = response.get("screen", "")
+        stacktrace = None
+        if isinstance(status, int):
+            value_json = response.get("value", None)
+            if value_json and isinstance(value_json, str):
+                try:
+                    value = json.loads(value_json)
+                    if isinstance(value, dict):
+                        if len(value) == 1:
+                            value = value["value"]
+                        status = value.get("error", None)
+                        if not status:
+                            status = value.get("status", ErrorCode.UNKNOWN_ERROR)
+                            message = value.get("value") or value.get("message")
+                            if not isinstance(message, str):
+                                value = message
+                                message = message.get("message") if isinstance(message, dict) else None
+                        else:
+                            message = value.get("message", None)
+                except ValueError:
+                    pass
+    
+        exception_class: type[WebDriverException]
+        e = ErrorCode()
+        error_codes = [item for item in dir(e) if not item.startswith("__")]
+        for error_code in error_codes:
+            error_info = getattr(ErrorCode, error_code)
+            if isinstance(error_info, list) and status in error_info:
+                exception_class = getattr(ExceptionMapping, error_code, WebDriverException)
+                break
+        else:
+            exception_class = WebDriverException
+    
+        if not value:
+            value = response["value"]
+        if isinstance(value, str):
+            raise exception_class(value)
+        if message == "" and "message" in value:
+            message = value["message"]
+    
+        screen = None  # type: ignore[assignment]
+        if "screen" in value:
+            screen = value["screen"]
+    
+        stacktrace = None
+        st_value = value.get("stackTrace") or value.get("stacktrace")
+        if st_value:
+            if isinstance(st_value, str):
+                stacktrace = st_value.split("\n")
+            else:
+                stacktrace = []
+                try:
+                    for frame in st_value:
+                        line = frame.get("lineNumber", "")
+                        file = frame.get("fileName", "&lt;anonymous&gt;")
+                        if line:
+                            file = f"{file}:{line}"
+                        meth = frame.get("methodName", "&lt;anonymous&gt;")
+                        if "className" in frame:
+                            meth = f"{frame['className']}.{meth}"
+                        msg = "    at %s (%s)"
+                        msg = msg % (meth, file)
+                        stacktrace.append(msg)
+                except TypeError:
+                    pass
+        if exception_class == UnexpectedAlertPresentException:
+            alert_text = None
+            if "data" in value:
+                alert_text = value["data"].get("text")
+            elif "alert" in value:
+                alert_text = value["alert"].get("text")
+            raise exception_class(message, screen, stacktrace, alert_text)  # type: ignore[call-arg]  # mypy is not smart enough here
+&gt;       raise exception_class(message, screen, stacktrace)
+E       selenium.common.exceptions.NoSuchElementException: Message: no such element: Unable to locate element: {"method":"css selector","selector":"[id="autocomplete"]"}
+E         (Session info: chrome=142.0.7444.176); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception
+E       Stacktrace:
+E       Symbols not available. Dumping unresolved backtrace:
+E       	0xa44103
+E       	0xa44144
+E       	0x84e71d
+E       	0x89a03d
+E       	0x89a41b
+E       	0x8e17f2
+E       	0x8bc954
+E       	0x8dee17
+E       	0x8bc706
+E       	0x88da30
+E       	0x88ed54
+E       	0xcb57b4
+E       	0xcb098a
+E       	0xa6c392
+E       	0xa5c4c8
+E       	0xa6324d
+E       	0xa4c478
+E       	0xa4c63c
+E       	0xa367ca
+E       	0x764a5d49
+E       	0x7745d6db
+E       	0x7745d661
+
+..\..\AppData\Local\Programs\Python\Python312\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:233: NoSuchElementException</failure></testcase><testcase classname="test_yassine" name="test_radio_buttons" time="15.186" /><testcase classname="test_yassine" name="test_web_tables" time="17.201" /></testsuite></testsuites>
